@@ -8,7 +8,7 @@ const userSchema = new Schema(
       unique: true,
       lowercase: true,
       trim: true,
-      index: true
+      index: true // for making searching field optimal 
     },
     email: {
       type: String,
@@ -17,7 +17,7 @@ const userSchema = new Schema(
       lowercase: true,
       trim: true
     },
-    fullname: {
+    fullName: {
       type: String,
       required: true,
       trim: true,
@@ -25,7 +25,7 @@ const userSchema = new Schema(
     },
     avatar: {
       type: String, // cloundinary url
-      required
+      required: [true, "Password is required"]
     },
     coverImage: {
       type: String, //cloundinary url
@@ -38,7 +38,7 @@ const userSchema = new Schema(
     ],
     password: {
       type: String, 
-      required: [true, 'Password is required']
+      required: [true, 'Password is required'] //custom field message 
     },
     refreshToken: {
       type: String
@@ -49,4 +49,5 @@ const userSchema = new Schema(
   }
 )
 
+//this user can connect direct to the ddatabase it is created using mongoose 
 export const User = mongoose.model("User", userSchema)

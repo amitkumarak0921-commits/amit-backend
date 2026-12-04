@@ -1,4 +1,4 @@
-class ApiRespone{
+class ApiResponse{
   constructor(statusCode, data, message = 'success')
   {
     this.statusCode = statusCode;
@@ -8,4 +8,4 @@ class ApiRespone{
   }
 }
 
-module.exports = ApiResponse;
+export { ApiResponse };

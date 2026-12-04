@@ -3,7 +3,7 @@ class ApiError extends Error{
     statusCode, 
     message = "something went wrong",
     error = [],
-    stack = " "
+    stack = ""
   ){
     super(message)
     this.statusCode = statusCode;
@@ -22,4 +22,4 @@ class ApiError extends Error{
   }
 }
 
-module.exports  = ApiError;
+export { ApiError }
