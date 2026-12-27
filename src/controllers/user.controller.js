@@ -3,7 +3,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { UserModel } from "../models/user.model.js";
 import { uploadOnCloudinary } from "../utils/cloundinary.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
-
+import jwt from "jsonwebtoken";
 
 
 const generateAccessTokenAndRefreshToken = async (userId) => {
@@ -168,4 +168,42 @@ const logoutUser = asyncHandler(async (req, res) => {
   res.status(200).clearCookie("accessToken", options).clearCookie("refreshToken", options)
   .json(new ApiResponse(200, {}, "User logged out"))
 });
-export { registerUser, loginUser, logoutUser };
+
+
+const refreshToken = asyncHandler(async (req, res) => {
+  try {
+    const incomingRefreshToken = req.cookies.refreshToken || req.body.refreshToken; // ho saktha hai koi phone se use kar raha tho req.body se bi hum token le sakthe hai
+  
+    if(!incomingRefreshToken)
+    {
+      throw new ApiError(401, "refresh token not found");
+    }
+    /**
+     * abh yeh bale old refresh token ko hum env bale refesh ke sath verify kre gye
+     It recalculates the signature from the token's header and payload, using your secret.
+     It compares that with the signature in the token. If someone changed the _id, they won't match, and it throws invalid signature.
+     */
+    const decodedToken = jwt.verify(incomingRefreshToken, process.env.JWT_REFRESH_SECRET);
+
+    const user = await UserModel.findById(decodedToken._id);
+
+    if(!user || incomingRefreshToken !== user?.refreshToken)
+    {
+      throw new ApiError(401  , "RefreshToken is expired or already used")
+    }
+    
+    const { accessToken, refreshToken } = await generateAccessTokenAndRefreshToken(user._id);
+
+    const options = { httpOnly: true, secure: true };
+
+    return res.status(200)
+    .cookie("accessToken", accessToken, options)
+    .cookie("refreshToken", refreshToken, options)
+    .json(new ApiResponse(200, { accessToken, refreshToken }, "Access token refreshed successfully"));
+      
+  } catch (error) {
+    throw new ApiError(500, "Invalid or expired refresh token")
+  }
+
+})
+export { registerUser, loginUser, logoutUser, refreshToken };
