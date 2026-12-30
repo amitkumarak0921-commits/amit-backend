@@ -1,10 +1,11 @@
 import asyncHandler from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
-import { UserModel, Subscription } from "../models/user.model.js";
+import { UserModel } from "../models/user.model.js";
+import { Subscription } from "../models/subscription.models.js"
 import { uploadOnCloudinary } from "../utils/cloundinary.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import jwt from "jsonwebtoken";
-
+import mongoose from "mongoose";
 
 const generateAccessTokenAndRefreshToken = async (userId) => {
   try {
@@ -239,7 +240,7 @@ const getCurrentUser = asyncHandler(async (req, res) => {
   return res
   .status(200)
   .json(
-    new ApiResponse(200, res.user, "Current user fetched successfully")
+    new ApiResponse(200, req.user, "Current user fetched successfully")
   )
 });
 
@@ -334,7 +335,7 @@ const getUserChannelProfile = asyncHandler(async (req, res) => {
   const channel = await UserModel.aggregate([
     {
       $match: {
-        username: username?.toLowerCase(),
+        userName: username?.toLowerCase(),
       },
     },
     {
@@ -373,7 +374,7 @@ const getUserChannelProfile = asyncHandler(async (req, res) => {
     {
       $project: {
         fullName: 1,
-        username: 1,
+        userName: 1,
         email: 1,
         avatar: 1,
         coverImage: 1,

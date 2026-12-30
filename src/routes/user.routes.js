@@ -2,7 +2,7 @@ import { Router } from "express";
 import { registerUser, loginUser, logoutUser, refreshToken, changeCurrentPassword, getCurrentUser, updateAccountDetails,updateUserAvatar,updateCoverImage,getUserChannelProfile,getWatchHistory } from "../controllers/user.controller.js";
 import { upload } from "../middleware/multer.middleware.js";
 import { verifyJWT } from "../middleware/auth.middleware.js"
-import { verify } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 
 const userRouter = Router();
 userRouter.route("/register").post(
